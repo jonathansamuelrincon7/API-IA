@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Actualización de datos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('actualizaciones')}"></header>
+<main>
+    <h1>Actualización de datos con firma</h1>
+    <p class="sub">Para crear una solicitud, abra la ficha del empleado y pulse «Actualizar datos».</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="tarjeta tabla-scroll">
+        <table>
+            <thead><tr><th>N.º</th><th>Empleado</th><th>Datos nuevos</th><th>Solicitada</th><th>Estado</th><th>Firma del empleado</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${solicitudes}">
+                <td th:text="${s.idActualizacion}"></td>
+                <td><a th:href="@{/empleados/{id}(id=${s.empleado.idEmpleado})}" th:text="${s.empleado.documento}"></a></td>
+                <td>
+                    <div th:text="${s.nombres} + ' ' + ${s.apellidos}"></div>
+                    <div class="kpi-et" th:text="${s.celular} + ' · ' + (${s.correo} ?: 'sin correo') + ' · ' + (${s.direccion} ?: 'sin dirección')"></div>
+                </td>
+                <td th:text="${@fmt.fechaHora(s.fechaSolicitud)}"></td>
+                <td><span class="estado" th:classappend="${s.estado}" th:text="${s.estado}"></span>
+                    <div class="kpi-et" th:if="${s.fechaAplicacion != null}" th:text="'Aplicada ' + ${@fmt.fechaHora(s.fechaAplicacion)}"></div></td>
+                <td>
+                    <div th:if="${s.estado == 'pendiente'}">
+                        <form class="linea" th:action="@{/actualizaciones/{id}/firmar(id=${s.idActualizacion})}" method="post">
+                            <input class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="······" aria-label="Código" required>
+                            <button class="btn peq" type="submit">Firmar</button>
+                        </form>
+                        <form th:action="@{/actualizaciones/{id}/reenviar(id=${s.idActualizacion})}" method="post" style="margin-top:6px">
+                            <button class="btn peq sec" type="submit">Reenviar código</button>
+                        </form>
+                    </div>
+                    <span th:unless="${s.estado == 'pendiente'}" class="kpi-et">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vacio" th:if="${solicitudes.isEmpty()}">No hay solicitudes de actualización.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

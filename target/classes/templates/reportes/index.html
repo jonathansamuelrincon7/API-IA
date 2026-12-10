@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('reportes')}"></header>
+<main>
+    <h1>Reportes</h1>
+    <p class="sub">Préstamos por tipo y estado, carga de cuotas sobre el salario, firmas y recaudo. Los descuentos por período están en
+        <a th:href="@{/nomina}">Nómina</a>.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="rejilla-2">
+        <div class="tarjeta">
+            <h2>Préstamos por tipo y estado</h2>
+            <table>
+                <thead><tr><th>Tipo</th><th>Estado</th><th class="num">Cantidad</th><th class="num">Monto</th></tr></thead>
+                <tbody><tr th:each="r : ${porTipoEstado}">
+                    <td th:text="${r[0]}"></td>
+                    <td><span class="estado" th:classappend="${r[1]}" th:text="${r[1]}"></span></td>
+                    <td class="num" th:text="${r[2]}"></td>
+                    <td class="num" th:text="${@fmt.pesos(r[3])}"></td>
+                </tr></tbody>
+            </table>
+            <p class="vacio" th:if="${porTipoEstado.isEmpty()}">Sin préstamos.</p>
+        </div>
+        <div class="tarjeta">
+            <h2>Total recaudado por tipo de préstamo</h2>
+            <table>
+                <thead><tr><th>Tipo</th><th class="num">Cuotas descontadas</th><th class="num">Recaudado</th></tr></thead>
+                <tbody><tr th:each="r : ${recaudo}">
+                    <td th:text="${r[0]}"></td><td class="num" th:text="${r[1]}"></td>
+                    <td class="num" th:text="${@fmt.pesos(r[2])}"></td>
+                </tr></tbody>
+            </table>
+            <p class="vacio" th:if="${recaudo.isEmpty()}">Todavía no hay cuotas descontadas por nómina.</p>
+        </div>
+    </div>
+
+    <div class="tarjeta tabla-scroll">
+        <h2>Cuotas mensuales y porcentaje del salario (empleados activos)</h2>
+        <table>
+            <thead><tr><th>Empleado</th><th class="num">Salario</th><th class="num">Aporte</th><th class="num">Cuotas aprobadas</th><th class="num">Total</th><th class="num">% del salario</th></tr></thead>
+            <tbody><tr th:each="c : ${carga}">
+                <td th:text="${c.empleado().nombreCompleto}"></td>
+                <td class="num" th:text="${@fmt.pesos(c.empleado().salario)}"></td>
+                <td class="num" th:text="${@fmt.pesos(c.aporte())}"></td>
+                <td class="num" th:text="${@fmt.pesos(c.cuotas())}"></td>
+                <td class="num" th:text="${@fmt.pesos(c.total())}"></td>
+                <td class="num" th:text="${c.porcentaje()} + ' %'" th:style="${c.porcentaje().doubleValue() > 50} ? 'color:var(--error);font-weight:700'"></td>
+            </tr></tbody>
+        </table>
+    </div>
+
+    <div class="rejilla-2">
+        <div class="tarjeta">
+            <h2>Aprobados (con las dos firmas)</h2>
+            <table>
+                <thead><tr><th>N.º</th><th>Empleado</th><th>Tipo</th><th>Estado</th></tr></thead>
+                <tbody><tr th:each="f : ${aprobados}">
+                    <td><a th:href="@{/prestamos/{id}(id=${f.prestamo().idPrestamo})}" th:text="${f.prestamo().idPrestamo}"></a></td>
+                    <td th:text="${f.prestamo().empleado.nombreCompleto}"></td>
+                    <td th:text="${f.prestamo().tipo.nombre}"></td>
+                    <td><span class="estado" th:classappend="${f.prestamo().estado}" th:text="${f.prestamo().estado}"></span></td>
+                </tr></tbody>
+            </table>
+            <p class="vacio" th:if="${aprobados.isEmpty()}">Ninguno.</p>
+        </div>
+        <div class="tarjeta">
+            <h2>Pendientes de firma</h2>
+            <table>
+                <thead><tr><th>N.º</th><th>Empleado</th><th>Empleado</th><th>Gerente</th></tr></thead>
+                <tbody><tr th:each="f : ${pendientes}">
+                    <td><a th:href="@{/prestamos/{id}(id=${f.prestamo().idPrestamo})}" th:text="${f.prestamo().idPrestamo}"></a></td>
+                    <td th:text="${f.prestamo().empleado.nombreCompleto}"></td>
+                    <td th:text="${f.empleado()} ? 'Firmó' : 'Pendiente'"></td>
+                    <td th:text="${f.gerente()} ? 'Firmó' : 'Pendiente'"></td>
+                </tr></tbody>
+            </table>
+            <p class="vacio" th:if="${pendientes.isEmpty()}">Ninguno.</p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

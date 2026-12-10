@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Solicitar préstamo')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('prestamos')}"></header>
+<main>
+    <h1>Solicitar préstamo</h1>
+    <p class="sub">Primero calcule la cuota: el sistema valida afiliación, parámetros del tipo y capacidad de endeudamiento.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <form class="tarjeta" th:action="@{/prestamos/nuevo}" method="get">
+        <input type="hidden" name="accion" value="simular">
+        <div class="campos">
+            <div class="campo"><label for="idEmpleado">Empleado</label>
+                <select id="idEmpleado" name="idEmpleado" required>
+                    <option value="">Seleccione…</option>
+                    <option th:each="e : ${empleados}" th:value="${e.idEmpleado}" th:text="${e.nombreCompleto}"
+                            th:selected="${e.idEmpleado == idEmpleado}"></option>
+                </select></div>
+            <div class="campo"><label for="idTipo">Tipo de préstamo</label>
+                <select id="idTipo" name="idTipo" required>
+                    <option value="">Seleccione…</option>
+                    <option th:each="t : ${tipos}" th:value="${t.idTipo}" th:selected="${t.idTipo == idTipo}"
+                            th:text="${t.nombre} + ' — hasta ' + ${@fmt.pesos(t.montoMax)} + ', ' + ${t.plazoMax} + ' meses, ' + ${@fmt.num(t.tasa)} + ' % mes'"></option>
+                </select></div>
+            <div class="campo"><label for="monto">Monto</label>
+                <input id="monto" name="monto" type="number" step="10000" min="10000" th:value="${monto}" required></div>
+            <div class="campo"><label for="plazo">Plazo (meses)</label>
+                <input id="plazo" name="plazo" type="number" min="1" max="120" th:value="${plazo}" required></div>
+        </div>
+        <button class="btn sec" type="submit">Calcular cuota</button>
+    </form>
+
+    <div th:if="${sim != null}">
+        <div class="rejilla-2">
+            <div class="tarjeta">
+                <h2>Resultado del cálculo</h2>
+                <dl class="dl">
+                    <dt>Tipo</dt><dd th:text="${sim.tipo().nombre} + ' (' + ${@fmt.num(sim.tipo().tasa)} + ' % mensual)'"></dd>
+                    <dt>Monto</dt><dd th:text="${@fmt.pesos(sim.monto())}"></dd>
+                    <dt>Plazo</dt><dd th:text="${sim.plazo()} + ' meses'"></dd>
+                    <dt>Cuota mensual fija</dt><dd style="font-size:18px" th:text="${@fmt.pesosExactos(sim.cuota())}"></dd>
+                    <dt>Total a pagar</dt><dd th:text="${@fmt.pesos(sim.totalPagar())}"></dd>
+                    <dt>Total intereses</dt><dd th:text="${@fmt.pesos(sim.totalIntereses())}"></dd>
+                </dl>
+            </div>
+            <div class="tarjeta">
+                <h2>Capacidad de endeudamiento</h2>
+                <dl class="dl">
+                    <dt>Salario</dt><dd th:text="${@fmt.pesos(sim.capacidad().salario())}"></dd>
+                    <dt>Límite (50 %)</dt><dd th:text="${@fmt.pesos(sim.capacidad().limite())}"></dd>
+                    <dt>Aporte al fondo</dt><dd th:text="${@fmt.pesos(sim.capacidad().aporteMensual())}"></dd>
+                    <dt>Otras cuotas</dt><dd th:text="${@fmt.pesos(sim.capacidad().cuotasVigentes())}"></dd>
+                    <dt>Esta cuota</dt><dd th:text="${@fmt.pesos(sim.capacidad().cuotaNueva())}"></dd>
+                    <dt>Total comprometido</dt><dd th:text="${@fmt.pesos(sim.capacidad().totalComprometido())} + ' (' + ${sim.capacidad().porcentajeUsado()} + ' %)'"></dd>
+                </dl>
+                <div class="barra-cap"><div th:classappend="${!sim.capacidad().cumple()} ? 'excede'"
+                     th:style="'width:' + ${sim.capacidad().porcentajeUsado().doubleValue() > 100 ? 100 : sim.capacidad().porcentajeUsado()} + '%'"></div></div>
+                <p th:if="${sim.capacidad().cumple()}" style="color:var(--ok);font-weight:600">Cumple la regla del 50 %.</p>
+                <p th:unless="${sim.capacidad().cumple()}" style="color:var(--error);font-weight:600">Supera el 50 % del salario: no se puede solicitar.</p>
+                <form th:if="${sim.capacidad().cumple()}" th:action="@{/prestamos}" method="post">
+                    <input type="hidden" name="idEmpleado" th:value="${idEmpleado}">
+                    <input type="hidden" name="idTipo" th:value="${idTipo}">
+                    <input type="hidden" name="monto" th:value="${monto}">
+                    <input type="hidden" name="plazo" th:value="${plazo}">
+                    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0">
+                        <input type="checkbox" name="descuentaNomina" value="true" checked style="width:auto">
+                        Descontar las cuotas por nómina (libranza)
+                    </label>
+                    <button class="btn" type="submit">Registrar solicitud</button>
+                </form>
+            </div>
+        </div>
+        <div class="tarjeta">
+            <h2>Plan de pagos (tabla de amortización)</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th>N.º</th><th>Fecha</th><th class="num">Cuota</th><th class="num">Interés</th><th class="num">Abono</th><th class="num">Saldo</th></tr></thead>
+                    <tbody>
+                    <tr th:each="f : ${sim.plan()}">
+                        <td th:text="${f.numeroCuota}"></td><td th:text="${@fmt.fecha(f.fechaPago)}"></td>
+                        <td class="num" th:text="${@fmt.pesosExactos(f.cuota)}"></td>
+                        <td class="num" th:text="${@fmt.pesosExactos(f.interes)}"></td>
+                        <td class="num" th:text="${@fmt.pesosExactos(f.abono)}"></td>
+                        <td class="num" th:text="${@fmt.pesosExactos(f.saldo)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

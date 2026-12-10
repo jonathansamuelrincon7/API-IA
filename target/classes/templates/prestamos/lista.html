@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Préstamos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('prestamos')}"></header>
+<main>
+    <div class="acciones" style="justify-content:space-between">
+        <div><h1>Préstamos</h1><p class="sub">Los registros de préstamos no se eliminan: son el historial del fondo.</p></div>
+        <a class="btn" th:href="@{/prestamos/nuevo}">Solicitar préstamo</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="tarjeta tabla-scroll">
+        <table>
+            <thead><tr><th>N.º</th><th>Fecha</th><th>Empleado</th><th>Tipo</th><th class="num">Monto</th><th class="num">Cuota</th><th>Plazo</th><th>Libranza</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${prestamos}">
+                <td th:text="${p.idPrestamo}"></td>
+                <td th:text="${@fmt.fecha(p.fechaSolicitud)}"></td>
+                <td th:text="${p.empleado.nombreCompleto}"></td>
+                <td th:text="${p.tipo.nombre}"></td>
+                <td class="num" th:text="${@fmt.pesos(p.monto)}"></td>
+                <td class="num" th:text="${@fmt.pesos(p.cuotaMensual)}"></td>
+                <td th:text="${p.plazoMeses} + ' m'"></td>
+                <td th:text="${p.descuentaNomina} ? 'Sí' : 'No'"></td>
+                <td><span class="estado" th:classappend="${p.estado}" th:text="${p.estado}"></span></td>
+                <td><a class="btn peq sec" th:href="@{/prestamos/{id}(id=${p.idPrestamo})}">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vacio" th:if="${prestamos.isEmpty()}">Aún no hay préstamos.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

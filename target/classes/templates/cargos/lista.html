@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Cargos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('cargos')}"></header>
+<main>
+    <h1>Cargos</h1>
+    <p class="sub">Un cargo lo tienen muchos empleados. El salario del cargo es la referencia; cada empleado tiene su salario propio.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <form class="tarjeta linea" th:action="@{/cargos}" method="post">
+        <div style="flex:2;min-width:220px"><label for="nombre">Nuevo cargo</label><input id="nombre" name="nombre" maxlength="50" required></div>
+        <div style="flex:1;min-width:160px"><label for="salario">Salario base</label><input id="salario" name="salario" type="number" step="1000" min="1" required></div>
+        <button class="btn" type="submit">Crear cargo</button>
+    </form>
+    <div class="tarjeta">
+        <table>
+            <thead><tr><th>Cargo</th><th>Salario base</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${cargos}">
+                <td th:text="${c.nombre}"></td>
+                <td>
+                    <form class="linea" th:action="@{/cargos/{id}(id=${c.idCargo})}" method="post">
+                        <input name="salario" type="number" step="1000" min="1" th:value="${c.salario}" style="max-width:180px" aria-label="Salario base">
+                        <button class="btn peq sec" type="submit">Guardar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

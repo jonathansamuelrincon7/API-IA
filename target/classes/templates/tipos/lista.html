@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Tipos de préstamo')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('tipos')}"></header>
+<main>
+    <h1>Tipos de préstamo</h1>
+    <p class="sub">Parametrización: monto máximo, plazo máximo y tasa mensual. Los préstamos ya otorgados conservan su tasa.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="tarjeta">
+        <table>
+            <thead><tr><th>Tipo</th><th>Monto máximo</th><th>Plazo máximo (meses)</th><th>Tasa mensual %</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${tipos}">
+                <form th:id="'f' + ${t.idTipo}" th:action="@{/tipos/{id}(id=${t.idTipo})}" method="post"></form>
+                <td><strong th:text="${t.nombre}"></strong></td>
+                <td><input th:attr="form=${'f' + t.idTipo}" name="montoMax" type="number" step="100000" min="1" th:value="${t.montoMax}" aria-label="Monto máximo"></td>
+                <td><input th:attr="form=${'f' + t.idTipo}" name="plazoMax" type="number" min="1" max="120" th:value="${t.plazoMax}" aria-label="Plazo máximo"></td>
+                <td><input th:attr="form=${'f' + t.idTipo}" name="tasa" type="number" step="0.01" min="0" max="5" th:value="${t.tasa}" aria-label="Tasa mensual"></td>
+                <td><button th:attr="form=${'f' + t.idTipo}" class="btn peq sec" type="submit">Guardar</button></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

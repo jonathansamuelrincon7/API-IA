@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · FEM'">FEM</title>
+    <link rel="stylesheet" th:href="@{/css/fem.css}">
+</head>
+<body>
+<header th:fragment="barra(activo)" class="barra">
+    <div class="contenido">
+        <a class="marca" th:href="@{/}">FEM<span>Fondo de Empleados</span></a>
+        <nav>
+            <a th:href="@{/empleados}" th:classappend="${activo == 'empleados'} ? 'activo'">Empleados</a>
+            <a th:href="@{/cargos}" th:classappend="${activo == 'cargos'} ? 'activo'">Cargos</a>
+            <a th:href="@{/afiliaciones}" th:classappend="${activo == 'afiliaciones'} ? 'activo'">Afiliaciones</a>
+            <a th:href="@{/tipos}" th:classappend="${activo == 'tipos'} ? 'activo'">Tipos de préstamo</a>
+            <a th:href="@{/prestamos}" th:classappend="${activo == 'prestamos'} ? 'activo'">Préstamos</a>
+            <a th:href="@{/actualizaciones}" th:classappend="${activo == 'actualizaciones'} ? 'activo'">Actualización de datos</a>
+            <a th:href="@{/firmas}" th:classappend="${activo == 'firmas'} ? 'activo'">Firmas OTP</a>
+            <a th:href="@{/nomina}" th:classappend="${activo == 'nomina'} ? 'activo'">Nómina</a>
+            <a th:href="@{/reportes}" th:classappend="${activo == 'reportes'} ? 'activo'">Reportes</a>
+            <a th:href="@{/ia}" th:classappend="${activo == 'ia'} ? 'activo'">Asistente IA</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensajes">
+    <div class="msg ok" th:if="${ok}" th:text="${ok}"></div>
+    <div class="msg info" th:if="${info}" th:text="${info}"></div>
+    <div class="msg error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="pie">FEM · Taller SENA ADSO — CIMM Duitama · Escenario académico, no es un producto real.</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Empleados')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('empleados')}"></header>
+<main>
+    <h1>Empleados</h1>
+    <p class="sub">Registro, búsqueda por documento o apellido, edición e inactivación (borrado lógico).</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="tarjeta">
+        <form class="linea" th:action="@{/empleados}" method="get">
+            <div style="flex:1;min-width:240px">
+                <label for="q">Buscar por documento o apellido</label>
+                <input id="q" name="q" th:value="${q}" placeholder="Ej. 1052380 o Gómez">
+            </div>
+            <button class="btn sec" type="submit">Buscar</button>
+            <a class="btn" th:href="@{/empleados/nuevo}">Registrar empleado</a>
+        </form>
+    </div>
+    <div class="tarjeta tabla-scroll">
+        <table>
+            <thead><tr><th>Documento</th><th>Nombre</th><th>Cargo</th><th class="num">Salario</th><th>Celular</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${empleados}" th:classappend="${!e.activo} ? 'inactivo'">
+                <td th:text="${e.documento}"></td>
+                <td th:text="${e.nombreCompleto}"></td>
+                <td th:text="${e.cargo.nombre}"></td>
+                <td class="num" th:text="${@fmt.pesos(e.salario)}"></td>
+                <td th:text="${e.celular}"></td>
+                <td><span class="estado" th:classappend="${e.activo} ? 'aprobado' : 'anulado'" th:text="${e.activo} ? 'Activo' : 'Inactivo'"></span></td>
+                <td><a class="btn peq sec" th:href="@{/empleados/{id}(id=${e.idEmpleado})}">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vacio" th:if="${empleados.isEmpty()}">No se encontraron empleados.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Registrar empleado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('empleados')}"></header>
+<main>
+    <h1>Registrar empleado</h1>
+    <p class="sub">El documento y el celular (WhatsApp para los códigos) deben ser únicos.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <form class="tarjeta" th:action="@{/empleados}" th:object="${empleado}" method="post">
+        <div class="campos">
+            <div class="campo"><label for="documento">Documento</label>
+                <input id="documento" th:field="*{documento}" inputmode="numeric" maxlength="15" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></div></div>
+            <div class="campo"><label for="nombres">Nombres</label>
+                <input id="nombres" th:field="*{nombres}" maxlength="60" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></div></div>
+            <div class="campo"><label for="apellidos">Apellidos</label>
+                <input id="apellidos" th:field="*{apellidos}" maxlength="60" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></div></div>
+            <div class="campo"><label for="celular">Celular (WhatsApp)</label>
+                <input id="celular" th:field="*{celular}" inputmode="tel" maxlength="10" placeholder="3001234567" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}"></div></div>
+            <div class="campo"><label for="correo">Correo</label>
+                <input id="correo" type="email" th:field="*{correo}" maxlength="80">
+                <div class="err-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div></div>
+            <div class="campo"><label for="direccion">Dirección</label>
+                <input id="direccion" th:field="*{direccion}" maxlength="120"></div>
+            <div class="campo"><label for="fechaNacimiento">Fecha de nacimiento</label>
+                <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}"></div></div>
+            <div class="campo"><label for="cargo">Cargo</label>
+                <select id="cargo" th:field="*{cargo.idCargo}" required>
+                    <option value="">Seleccione…</option>
+                    <option th:each="c : ${cargos}" th:value="${c.idCargo}" th:text="${c.nombre}"></option>
+                </select>
+                <div class="err-campo" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></div></div>
+            <div class="campo"><label for="salario">Salario mensual</label>
+                <input id="salario" type="number" step="1000" min="1" th:field="*{salario}" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('salario')}" th:errors="*{salario}"></div></div>
+        </div>
+        <div class="acciones">
+            <button class="btn" type="submit">Registrar empleado</button>
+            <a class="btn sec" th:href="@{/empleados}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

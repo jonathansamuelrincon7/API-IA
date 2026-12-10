@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Préstamo ' + ${p.idPrestamo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('prestamos')}"></header>
+<main>
+    <div class="acciones" style="justify-content:space-between">
+        <div>
+            <h1>Préstamo N.º <span th:text="${p.idPrestamo}"></span>
+                <span class="estado" th:classappend="${p.estado}" th:text="${p.estado}"></span></h1>
+            <p class="sub"><a th:href="@{/empleados/{id}(id=${p.empleado.idEmpleado})}" th:text="${p.empleado.nombreCompleto}"></a>
+                · <span th:text="${p.tipo.nombre}"></span> · solicitado el <span th:text="${@fmt.fecha(p.fechaSolicitud)}"></span></p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:if="${dobleFirma}" th:href="@{/prestamos/{id}/pdf(id=${p.idPrestamo})}" target="_blank">Exportar PDF firmado</a>
+            <form th:if="${p.estado == 'solicitado'}" th:action="@{/prestamos/{id}/anular(id=${p.idPrestamo})}" method="post">
+                <button class="btn peligro" type="submit" onclick="return confirm('¿Anular esta solicitud? Quedará en el historial.')">Anular solicitud</button>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="rejilla-2">
+        <div class="tarjeta">
+            <h2>Condiciones</h2>
+            <dl class="dl">
+                <dt>Monto</dt><dd th:text="${@fmt.pesos(p.monto)}"></dd>
+                <dt>Plazo</dt><dd th:text="${p.plazoMeses} + ' meses'"></dd>
+                <dt>Tasa mensual</dt><dd th:text="${@fmt.num(p.tasa)} + ' %'"></dd>
+                <dt>Cuota fija</dt><dd th:text="${@fmt.pesosExactos(p.cuotaMensual)}"></dd>
+                <dt>Descuento por nómina</dt><dd th:text="${p.descuentaNomina} ? 'Sí (libranza)' : 'No'"></dd>
+            </dl>
+        </div>
+        <div class="tarjeta">
+            <h2>Capacidad de endeudamiento</h2>
+            <dl class="dl">
+                <dt>Salario</dt><dd th:text="${@fmt.pesos(cap.salario())}"></dd>
+                <dt>Aporte + otras cuotas</dt><dd th:text="${@fmt.pesos(cap.aporteMensual().add(cap.cuotasVigentes()))}"></dd>
+                <dt>Con este préstamo</dt><dd th:text="${@fmt.pesos(cap.totalComprometido())} + ' (' + ${cap.porcentajeUsado()} + ' % del salario)'"></dd>
+                <dt>Límite</dt><dd th:text="${@fmt.pesos(cap.limite())} + ' (50 %)'"></dd>
+            </dl>
+            <div class="barra-cap"><div th:classappend="${!cap.cumple()} ? 'excede'"
+                 th:style="'width:' + ${cap.porcentajeUsado().doubleValue() > 100 ? 100 : cap.porcentajeUsado()} + '%'"></div></div>
+        </div>
+    </div>
+
+    <!-- ============ FIRMA DIGITAL CON CÓDIGO POR WHATSAPP ============ -->
+    <div class="tarjeta">
+        <h2>Firma del documento (pagaré)</h2>
+        <p class="kpi-et">El préstamo queda APROBADO solo con las dos firmas. Primero firma el empleado; al firmar, se envía el código a la gerente.</p>
+        <div class="firmas">
+            <!-- Empleado -->
+            <div class="firma" th:classappend="${firmaEmpleado != null} ? 'hecha'">
+                <h3>1. Empleado: <span th:text="${p.empleado.nombreCompleto}"></span></h3>
+                <div th:if="${firmaEmpleado != null}">
+                    <span class="estado firmado">Firmado</span>
+                    <p th:text="'Fecha y hora: ' + ${@fmt.fechaHora(firmaEmpleado.firmadoEl)} + ' · Código: ' + ${firmaEmpleado.codigoOtp}"></p>
+                </div>
+                <div th:if="${firmaEmpleado == null and p.estado == 'solicitado'}">
+                    <form th:action="@{/prestamos/{id}/codigo-empleado(id=${p.idPrestamo})}" method="post" style="margin-bottom:10px">
+                        <button class="btn sec" type="submit" th:text="${pendEmpleado} ? 'Reenviar código por WhatsApp' : 'Enviar código por WhatsApp'"></button>
+                    </form>
+                    <form th:if="${pendEmpleado}" class="linea" th:action="@{/prestamos/{id}/firmar(id=${p.idPrestamo})}" method="post">
+                        <input type="hidden" name="firmante" value="empleado">
+                        <div><label for="codEmp">Código recibido</label>
+                            <input id="codEmp" class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" required></div>
+                        <button class="btn" type="submit">Firmar como empleado</button>
+                    </form>
+                </div>
+            </div>
+            <!-- Gerente -->
+            <div class="firma" th:classappend="${firmaGerente != null} ? 'hecha'">
+                <h3>2. Gerente: <span th:text="${gerenteNombre}"></span></h3>
+                <div th:if="${firmaGerente != null}">
+                    <span class="estado firmado">Firmado</span>
+                    <p th:text="'Fecha y hora: ' + ${@fmt.fechaHora(firmaGerente.firmadoEl)} + ' · Código: ' + ${firmaGerente.codigoOtp}"></p>
+                </div>
+                <p class="vacio" th:if="${firmaGerente == null and firmaEmpleado == null}">Espera la firma del empleado.</p>
+                <div th:if="${firmaGerente == null and firmaEmpleado != null and p.estado == 'solicitado'}">
+                    <form th:action="@{/prestamos/{id}/codigo-gerente(id=${p.idPrestamo})}" method="post" style="margin-bottom:10px">
+                        <button class="btn sec" type="submit" th:text="${pendGerente} ? 'Reenviar código por WhatsApp' : 'Enviar código por WhatsApp'"></button>
+                    </form>
+                    <form th:if="${pendGerente}" class="linea" th:action="@{/prestamos/{id}/firmar(id=${p.idPrestamo})}" method="post">
+                        <input type="hidden" name="firmante" value="gerente">
+                        <div><label for="codGer">Código recibido</label>
+                            <input id="codGer" class="otp" name="codigo" inputmode="numeric" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" required></div>
+                        <button class="btn" type="submit">Firmar como gerente</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <details style="margin-top:14px" th:if="${!firmas.isEmpty()}">
+            <summary>Historial de códigos de este documento</summary>
+            <table style="margin-top:8px">
+                <thead><tr><th>Firmante</th><th>Enviado</th><th>Firmado</th><th>Intentos</th><th>Estado</th></tr></thead>
+                <tbody><tr th:each="f : ${firmas}">
+                    <td th:text="${f.firmante}"></td><td th:text="${@fmt.fechaHora(f.enviadoEl)}"></td>
+                    <td th:text="${@fmt.fechaHora(f.firmadoEl)}"></td><td th:text="${f.intentos}"></td>
+                    <td><span class="estado" th:classappend="${f.estado}" th:text="${f.estado}"></span></td>
+                </tr></tbody>
+            </table>
+        </details>
+    </div>
+
+    <!-- ============ INTELIGENCIA ARTIFICIAL ============ -->
+    <div class="tarjeta" id="ia">
+        <div class="acciones" style="justify-content:space-between">
+            <h2><span class="etiqueta-ia">IA</span> · Análisis de riesgo para la gerente</h2>
+            <form th:action="@{/prestamos/{id}/ia(id=${p.idPrestamo})}" method="post">
+                <button class="btn ia" type="submit" th:text="${analisis == null} ? 'Analizar con IA' : 'Volver a analizar'"></button>
+            </form>
+        </div>
+        <p class="kpi-et">Se envían a la IA solo datos financieros (sin documento, celular ni dirección). Su opinión es consultiva: la aprobación depende de las reglas y de las dos firmas.</p>
+        <div th:if="${analisis != null}">
+            <div class="ia-caja" th:text="${analisis.respuesta}"></div>
+            <div class="ia-meta" th:text="'Generado con ' + ${analisis.modelo} + ' el ' + ${@fmt.fechaHora(analisis.fecha)}"></div>
+        </div>
+        <p class="vacio" th:if="${analisis == null and !iaDisponible}">Sin GEMINI_API_KEY configurada se mostrará un análisis local basado en reglas.</p>
+    </div>
+
+    <div class="tarjeta">
+        <h2>Plan de pagos</h2>
+        <div class="tabla-scroll">
+            <table>
+                <thead><tr><th>N.º</th><th>Fecha</th><th class="num">Cuota</th><th class="num">Interés</th><th class="num">Abono</th><th class="num">Saldo</th><th>Pagada</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${p.plan}">
+                    <td th:text="${f.numeroCuota}"></td><td th:text="${@fmt.fecha(f.fechaPago)}"></td>
+                    <td class="num" th:text="${@fmt.pesosExactos(f.cuota)}"></td>
+                    <td class="num" th:text="${@fmt.pesosExactos(f.interes)}"></td>
+                    <td class="num" th:text="${@fmt.pesosExactos(f.abono)}"></td>
+                    <td class="num" th:text="${@fmt.pesosExactos(f.saldo)}"></td>
+                    <td th:text="${f.pagada} ? 'Sí' : '—'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

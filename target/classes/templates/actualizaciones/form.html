@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Actualizar datos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('actualizaciones')}"></header>
+<main>
+    <h1>Actualizar datos de <span th:text="${e.nombreCompleto}"></span></h1>
+    <p class="sub">El cambio queda «pendiente de firma». Se envía un código al celular actual del empleado
+        (<span th:text="${e.celular}"></span>) y solo se aplica cuando él lo firma.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <form class="tarjeta" th:action="@{/actualizaciones/nueva/{id}(id=${e.idEmpleado})}" th:object="${form}" method="post">
+        <div class="campos">
+            <div class="campo"><label for="nombres">Nombres</label><input id="nombres" th:field="*{nombres}" maxlength="60" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></div></div>
+            <div class="campo"><label for="apellidos">Apellidos</label><input id="apellidos" th:field="*{apellidos}" maxlength="60" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></div></div>
+            <div class="campo"><label for="celular">Celular (WhatsApp)</label><input id="celular" th:field="*{celular}" maxlength="10" inputmode="tel" required>
+                <div class="err-campo" th:if="${#fields.hasErrors('celular')}" th:errors="*{celular}"></div></div>
+            <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" th:field="*{correo}" maxlength="80">
+                <div class="err-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div></div>
+            <div class="campo"><label for="direccion">Dirección</label><input id="direccion" th:field="*{direccion}" maxlength="120"></div>
+        </div>
+        <div class="acciones">
+            <button class="btn" type="submit">Guardar y enviar código al empleado</button>
+            <a class="btn sec" th:href="@{/empleados/{id}(id=${e.idEmpleado})}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

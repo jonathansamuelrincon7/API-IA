@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('inicio')}"></header>
+<main>
+    <h1>Fondo de Empleados FEM</h1>
+    <p class="sub">Préstamos, descuentos por nómina, firma digital con código por WhatsApp y asistente de inteligencia artificial.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="rejilla">
+        <div class="tarjeta"><div class="kpi" th:text="${totalEmpleados}">0</div><div class="kpi-et">Empleados activos</div></div>
+        <div class="tarjeta"><div class="kpi" th:text="${totalAfiliados}">0</div><div class="kpi-et">Afiliados al fondo</div></div>
+        <div class="tarjeta"><div class="kpi" th:text="${totalPrestamos}">0</div><div class="kpi-et">Préstamos registrados</div></div>
+        <div class="tarjeta"><div class="kpi" th:text="${aprobados}">0</div><div class="kpi-et">Aprobados con doble firma</div></div>
+    </div>
+
+    <div class="rejilla-2">
+        <div class="tarjeta">
+            <h2>Préstamos pendientes de firma</h2>
+            <table th:if="${!pendientesFirma.isEmpty()}">
+                <thead><tr><th>N.º</th><th>Empleado</th><th>Empleado firmó</th><th>Gerente firmó</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${pendientesFirma}">
+                    <td th:text="${f.prestamo().idPrestamo}"></td>
+                    <td th:text="${f.prestamo().empleado.nombreCompleto}"></td>
+                    <td th:text="${f.empleado()} ? 'Sí' : 'No'"></td>
+                    <td th:text="${f.gerente()} ? 'Sí' : 'No'"></td>
+                    <td><a class="btn peq sec" th:href="@{/prestamos/{id}(id=${f.prestamo().idPrestamo})}">Abrir</a></td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="vacio" th:if="${pendientesFirma.isEmpty()}">No hay préstamos esperando firma.</p>
+            <a class="btn" th:href="@{/prestamos/nuevo}">Solicitar un préstamo</a>
+        </div>
+        <div class="tarjeta">
+            <h2>Configuración activa</h2>
+            <dl class="dl">
+                <dt>WhatsApp</dt>
+                <dd th:text="${whatsappSimulado} ? 'Simulado (el código se muestra en pantalla y en el log)' : 'Envío real con Twilio (WhatsApp Sandbox)'"></dd>
+                <dt>Inteligencia artificial</dt>
+                <dd>
+                    <span th:if="${iaDisponible}" th:text="'Conectada · ' + ${iaModelo}"></span>
+                    <span th:unless="${iaDisponible}">Sin API key (se usa análisis local). Configure GEMINI_API_KEY.</span>
+                </dd>
+                <dt>Vigencia del código</dt><dd>10 minutos · 3 intentos</dd>
+                <dt>Capacidad de endeudamiento</dt><dd>Aporte + cuotas ≤ 50 % del salario</dd>
+            </dl>
+            <p style="margin-top:14px"><a class="btn ia" th:href="@{/ia}">Abrir el asistente FEMi</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

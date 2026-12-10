@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Firmas OTP')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('firmas')}"></header>
+<main>
+    <h1>Registro de firmas OTP</h1>
+    <p class="sub">Evidencia del flujo: cada código enviado por WhatsApp, su vigencia (<span th:text="${minutos}"></span> minutos), los intentos y la firma.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="tarjeta tabla-scroll">
+        <table>
+            <thead><tr><th>Id</th><th>Documento</th><th>Firmante</th><th>Celular</th><th>Código</th><th>Enviado</th><th>Firmado</th><th>Intentos</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="f : ${firmas}">
+                <td th:text="${f.idFirma}"></td>
+                <td>
+                    <a th:if="${f.docTipo == 'prestamo'}" th:href="@{/prestamos/{id}(id=${f.referenciaId})}" th:text="'Préstamo N.º ' + ${f.referenciaId}"></a>
+                    <a th:if="${f.docTipo == 'actualizacion_datos'}" th:href="@{/actualizaciones}" th:text="'Actualización N.º ' + ${f.referenciaId}"></a>
+                </td>
+                <td th:text="${f.firmante} + ' · ' + ${f.nombreFirmante}"></td>
+                <td th:text="${f.celularDestino}"></td>
+                <td style="font-variant-numeric:tabular-nums" th:text="${f.estado == 'pendiente'} ? '••••••' : ${f.codigoOtp}"></td>
+                <td th:text="${@fmt.fechaHora(f.enviadoEl)}"></td>
+                <td th:text="${@fmt.fechaHora(f.firmadoEl)}"></td>
+                <td th:text="${f.intentos}"></td>
+                <td><span class="estado" th:classappend="${f.estado}" th:text="${f.estado}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vacio" th:if="${firmas.isEmpty()}">Todavía no se ha enviado ningún código.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

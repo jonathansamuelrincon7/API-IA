@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Asistente IA')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('ia')}"></header>
+<main>
+    <h1><span class="etiqueta-ia">FEMi</span> · Asistente con inteligencia artificial</h1>
+    <p class="sub">
+        Resuelve dudas sobre préstamos, cuotas, firmas y descuentos del fondo consumiendo la API de Google Gemini.
+        <span th:if="${iaDisponible}" th:text="'Modelo: ' + ${iaModelo} + '.'"></span>
+        <strong th:unless="${iaDisponible}">Sin GEMINI_API_KEY: el asistente responde en modo local.</strong>
+    </p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <form class="tarjeta" th:action="@{/ia}" method="post">
+        <label for="pregunta">Su pregunta</label>
+        <textarea id="pregunta" name="pregunta" rows="3" maxlength="600" required
+                  placeholder="Ej.: ¿Cuánto pagaría al mes por un préstamo educativo de 6 millones a 24 meses?"></textarea>
+        <div class="acciones" style="margin-top:10px">
+            <button class="btn ia" type="submit">Preguntar a FEMi</button>
+            <span class="kpi-et">No escriba códigos OTP ni datos personales.</span>
+        </div>
+    </form>
+
+    <div class="tarjeta" th:each="c : ${historial}">
+        <div class="chat-q" th:text="${c.pregunta}"></div>
+        <div class="ia-caja" th:text="${c.respuesta}"></div>
+        <div class="ia-meta" th:text="${c.modelo} + ' · ' + ${@fmt.fechaHora(c.fecha)}"></div>
+    </div>
+    <p class="vacio" th:if="${historial.isEmpty()}">Aún no hay preguntas. Pruebe con alguna de ejemplo.</p>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

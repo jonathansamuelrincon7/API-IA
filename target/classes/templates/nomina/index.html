@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Nómina')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('nomina')}"></header>
+<main>
+    <h1>Descuentos por nómina</h1>
+    <p class="sub">Por período: aporte al fondo + cuota de los préstamos APROBADOS (con las dos firmas) que tienen libranza.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+    <div class="rejilla-2">
+        <form class="tarjeta linea" th:action="@{/nomina}" method="post">
+            <div style="flex:1;min-width:180px"><label for="periodo">Generar nómina del período</label>
+                <input id="periodo" name="periodo" type="month" th:value="${periodoSugerido}" required></div>
+            <button class="btn" type="submit" onclick="return confirm('Los descuentos generados no se pueden borrar. ¿Continuar?')">Generar descuentos</button>
+        </form>
+        <form class="tarjeta linea" th:action="@{/nomina}" method="get" th:if="${!periodos.isEmpty()}">
+            <div style="flex:1;min-width:180px"><label for="ver">Ver período generado</label>
+                <select id="ver" name="periodo">
+                    <option th:each="per : ${periodos}" th:value="${per}" th:text="${per}" th:selected="${per == periodo}"></option>
+                </select></div>
+            <button class="btn sec" type="submit">Ver</button>
+        </form>
+    </div>
+
+    <div th:if="${periodo != null}">
+        <div class="tarjeta">
+            <div class="acciones" style="justify-content:space-between">
+                <h2 th:text="'Resumen por empleado · ' + ${periodo}"></h2>
+                <div><span class="kpi-et">Total recaudado</span> <span class="kpi" th:text="${@fmt.pesos(total)}"></span></div>
+            </div>
+            <table>
+                <thead><tr><th>Documento</th><th>Empleado</th><th class="num">Aporte</th><th class="num">Cuotas</th><th class="num">Total descontado</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${resumen}">
+                    <td th:text="${r[0]}"></td><td th:text="${r[1]}"></td>
+                    <td class="num" th:text="${@fmt.pesos(r[2])}"></td>
+                    <td class="num" th:text="${@fmt.pesos(r[3])}"></td>
+                    <td class="num"><strong th:text="${@fmt.pesos(r[4])}"></strong></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="tarjeta tabla-scroll">
+            <h2>Detalle de descuentos</h2>
+            <table>
+                <thead><tr><th>Empleado</th><th>Concepto</th><th>Préstamo</th><th>Cuota N.º</th><th class="num">Valor</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${descuentos}">
+                    <td th:text="${d.empleado.nombreCompleto}"></td>
+                    <td th:text="${d.concepto}"></td>
+                    <td><a th:if="${d.prestamo != null}" th:href="@{/prestamos/{id}(id=${d.prestamo.idPrestamo})}"
+                           th:text="'N.º ' + ${d.prestamo.idPrestamo} + ' · ' + ${d.prestamo.tipo.nombre}"></a>
+                        <span th:if="${d.prestamo == null}">— (aporte al fondo)</span></td>
+                    <td th:text="${d.numeroCuota} ?: '—'"></td>
+                    <td class="num" th:text="${@fmt.pesos(d.valor)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vacio" th:if="${periodo == null}">Aún no se ha generado ninguna nómina.</p>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

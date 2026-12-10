@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head(${e.nombreCompleto})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('empleados')}"></header>
+<main>
+    <h1 th:text="${e.nombreCompleto}"></h1>
+    <p class="sub">
+        <span th:text="'Documento ' + ${e.documento} + ' · ' + ${e.cargo.nombre}"></span>
+        <span class="estado" th:classappend="${e.activo} ? 'aprobado' : 'anulado'" th:text="${e.activo} ? 'Activo' : 'Inactivo'"></span>
+    </p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="rejilla-2">
+        <div class="tarjeta">
+            <h2>Datos personales</h2>
+            <dl class="dl">
+                <dt>Celular (WhatsApp)</dt><dd th:text="${e.celular}"></dd>
+                <dt>Correo</dt><dd th:text="${e.correo} ?: '—'"></dd>
+                <dt>Dirección</dt><dd th:text="${e.direccion} ?: '—'"></dd>
+                <dt>Nacimiento</dt><dd th:text="${@fmt.fecha(e.fechaNacimiento)}"></dd>
+            </dl>
+            <p style="margin-top:14px" th:if="${e.activo}">
+                <a class="btn" th:href="@{/actualizaciones/nueva/{id}(id=${e.idEmpleado})}">Actualizar datos (con firma por WhatsApp)</a>
+            </p>
+            <p class="kpi-et">Los cambios de datos personales solo se aplican cuando el empleado los firma con su código.</p>
+        </div>
+        <div class="tarjeta">
+            <h2>Datos laborales</h2>
+            <form th:action="@{/empleados/{id}/laboral(id=${e.idEmpleado})}" method="post">
+                <div class="campos">
+                    <div class="campo"><label for="idCargo">Cargo</label>
+                        <select id="idCargo" name="idCargo">
+                            <option th:each="c : ${cargos}" th:value="${c.idCargo}" th:text="${c.nombre}"
+                                    th:selected="${c.idCargo == e.cargo.idCargo}"></option>
+                        </select></div>
+                    <div class="campo"><label for="salario">Salario</label>
+                        <input id="salario" name="salario" type="number" step="1000" min="1" th:value="${e.salario}"></div>
+                </div>
+                <div class="acciones">
+                    <button class="btn sec" type="submit">Guardar cargo y salario</button>
+                </div>
+            </form>
+            <form th:action="@{/empleados/{id}/estado(id=${e.idEmpleado})}" method="post" style="margin-top:14px">
+                <input type="hidden" name="activo" th:value="${!e.activo}">
+                <button th:if="${e.activo}" class="btn peligro" type="submit"
+                        onclick="return confirm('¿Inactivar a este empleado? No se borra: queda en el historial.')">Inactivar empleado</button>
+                <button th:unless="${e.activo}" class="btn sec" type="submit">Reactivar empleado</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="tarjeta">
+        <h2>Estado de cuenta en el fondo</h2>
+        <div th:if="${afiliacion == null}">
+            <p class="vacio">El empleado no está afiliado al fondo, por eso no puede solicitar préstamos.</p>
+            <a class="btn sec" th:href="@{/afiliaciones}">Ir a afiliaciones</a>
+        </div>
+        <div th:if="${afiliacion != null}" class="rejilla">
+            <div><div class="kpi" th:text="${@fmt.pesos(afiliacion.saldoAhorro)}"></div><div class="kpi-et">Saldo de ahorro</div></div>
+            <div><div class="kpi" th:text="${@fmt.pesos(afiliacion.aporteMensual)}"></div><div class="kpi-et">Aporte mensual</div></div>
+            <div><div class="kpi" th:text="${@fmt.fecha(afiliacion.fechaAfiliacion)}"></div><div class="kpi-et">Afiliado desde</div></div>
+        </div>
+        <h3 style="margin-top:16px" th:if="${!aportes.isEmpty()}">Aportes registrados</h3>
+        <table th:if="${!aportes.isEmpty()}">
+            <thead><tr><th>Período</th><th>Origen</th><th class="num">Valor</th></tr></thead>
+            <tbody><tr th:each="a : ${aportes}"><td th:text="${a.periodo}"></td><td th:text="${a.origen}"></td>
+                <td class="num" th:text="${@fmt.pesos(a.monto)}"></td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="tarjeta">
+        <div class="acciones" style="justify-content:space-between">
+            <h2>Préstamos</h2>
+            <a class="btn" th:if="${afiliacion != null and e.activo}" th:href="@{/prestamos/nuevo(idEmpleado=${e.idEmpleado})}">Solicitar préstamo</a>
+        </div>
+        <table th:if="${!prestamos.isEmpty()}">
+            <thead><tr><th>N.º</th><th>Tipo</th><th class="num">Monto</th><th class="num">Cuota</th><th>Plazo</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${prestamos}">
+                <td th:text="${p.idPrestamo}"></td><td th:text="${p.tipo.nombre}"></td>
+                <td class="num" th:text="${@fmt.pesos(p.monto)}"></td>
+                <td class="num" th:text="${@fmt.pesos(p.cuotaMensual)}"></td>
+                <td th:text="${p.plazoMeses} + ' meses'"></td>
+                <td><span class="estado" th:classappend="${p.estado}" th:text="${p.estado}"></span></td>
+                <td><a class="btn peq sec" th:href="@{/prestamos/{id}(id=${p.idPrestamo})}">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="vacio" th:if="${prestamos.isEmpty()}">Sin préstamos.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

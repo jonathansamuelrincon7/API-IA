@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Afiliaciones')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: barra('afiliaciones')}"></header>
+<main>
+    <h1>Afiliación y ahorro</h1>
+    <p class="sub">Afilie empleados al fondo y registre aportes por caja. Los aportes por nómina se generan en el módulo de Nómina.</p>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <form class="tarjeta" th:action="@{/afiliaciones}" method="post">
+        <h2>Afiliar empleado</h2>
+        <p class="vacio" th:if="${sinAfiliar.isEmpty()}">Todos los empleados activos están afiliados.</p>
+        <div class="linea" th:if="${!sinAfiliar.isEmpty()}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:2;min-width:220px"><label for="idEmpleado">Empleado</label>
+                <select id="idEmpleado" name="idEmpleado" required>
+                    <option th:each="e : ${sinAfiliar}" th:value="${e.idEmpleado}"
+                            th:text="${e.nombreCompleto} + ' · ' + ${@fmt.pesos(e.salario)}"></option>
+                </select></div>
+            <div style="flex:1;min-width:150px"><label for="fecha">Fecha de afiliación</label>
+                <input id="fecha" name="fecha" type="date" th:value="${hoy}" required></div>
+            <div style="flex:1;min-width:150px"><label for="aporte">Aporte mensual</label>
+                <input id="aporte" name="aporte" type="number" step="1000" min="1000" required></div>
+            <button class="btn" type="submit">Afiliar</button>
+        </div>
+    </form>
+
+    <div class="tarjeta tabla-scroll">
+        <h2>Afiliados</h2>
+        <table>
+            <thead><tr><th>Empleado</th><th>Desde</th><th class="num">Saldo de ahorro</th><th>Aporte mensual</th><th>Registrar aporte por caja</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${afiliaciones}">
+                <td><a th:href="@{/empleados/{id}(id=${a.empleado.idEmpleado})}" th:text="${a.empleado.nombreCompleto}"></a></td>
+                <td th:text="${@fmt.fecha(a.fechaAfiliacion)}"></td>
+                <td class="num" th:text="${@fmt.pesos(a.saldoAhorro)}"></td>
+                <td>
+                    <form class="linea" th:action="@{/afiliaciones/{id}/cuota(id=${a.idAfiliacion})}" method="post">
+                        <input name="aporte" type="number" step="1000" min="1000" th:value="${a.aporteMensual}" style="max-width:130px" aria-label="Aporte mensual">
+                        <button class="btn peq sec" type="submit">Cambiar</button>
+                    </form>
+                </td>
+                <td>
+                    <form class="linea" th:action="@{/afiliaciones/{id}/aporte(id=${a.idAfiliacion})}" method="post">
+                        <input name="periodo" type="month" th:value="${periodoActual}" style="max-width:150px" aria-label="Período" required>
+                        <input name="monto" type="number" step="1000" min="1" th:value="${a.aporteMensual}" style="max-width:120px" aria-label="Valor" required>
+                        <button class="btn peq" type="submit">Registrar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
